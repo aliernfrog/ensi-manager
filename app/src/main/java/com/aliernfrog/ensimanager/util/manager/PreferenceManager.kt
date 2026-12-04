@@ -12,6 +12,8 @@ class PreferenceManager(context: Context) : BasePreferenceManager(
     val theme = intPreference("appTheme", Theme.SYSTEM.ordinal)
     val materialYou = booleanPreference("materialYou", true)
     val pitchBlack = booleanPreference("pitchBlack", false)
+    val blur = booleanPreference("blur", false)
+    val bottomGradient = booleanPreference("bottomGradient", true)
 
     // API
     val apiProfiles = stringPreference("apiProfiles", "[]")

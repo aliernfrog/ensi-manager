@@ -8,27 +8,38 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.automirrored.filled.Notes
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.navigation3.ui.NavDisplay
 import com.aliernfrog.ensimanager.R
 import com.aliernfrog.ensimanager.data.api.APIEndpoints
+import com.aliernfrog.ensimanager.domain.StringsState
 import com.aliernfrog.ensimanager.util.extension.removeLastIfMultiple
 import io.github.aliernfrog.shared.ui.screen.settings.SettingsDestination
 import io.github.aliernfrog.shared.ui.screen.settings.category
 import io.github.aliernfrog.shared.util.SharedStringResolvable
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 class NavController {
     companion object {
@@ -69,30 +80,48 @@ enum class MainDestination(
     @StringRes val label: Int,
     val vectorFilled: ImageVector,
     val vectorOutlined: ImageVector,
-    val isAvailableInEndpoints: (APIEndpoints) -> Boolean
+    val isAvailableInEndpoints: (APIEndpoints) -> Boolean,
+    val floatingActionButton: (@Composable (modifier: Modifier, isFloatingBar: Boolean) -> Unit)? = null
 ) {
     DASHBOARD(
         label = R.string.dashboard,
-        vectorFilled = Icons.Default.Dashboard,
-        vectorOutlined = Icons.Outlined.Dashboard,
+        vectorFilled = Icons.Default.Home,
+        vectorOutlined = Icons.Outlined.Home,
         isAvailableInEndpoints = {
             it.getDashboard != null
         }
     ),
 
+    @OptIn(ExperimentalMaterial3Api::class)
     STRINGS(
         label = R.string.strings,
-        vectorFilled = Icons.AutoMirrored.Filled.Article,
-        vectorOutlined = Icons.AutoMirrored.Outlined.Article,
+        vectorFilled = Icons.AutoMirrored.Filled.MenuBook,
+        vectorOutlined = Icons.AutoMirrored.Outlined.MenuBook,
         isAvailableInEndpoints = {
             it.getStrings != null
+        },
+        floatingActionButton = { modifier, _ ->
+            val stringsState = koinInject<StringsState>()
+            val scope = rememberCoroutineScope()
+
+            FloatingActionButton(
+                modifier = modifier,
+                onClick = { scope.launch {
+                    stringsState.addStringSheetState.show()
+                } }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(R.string.strings_add)
+                )
+            }
         }
     ),
 
     LOGS(
         label = R.string.logs,
-        vectorFilled = Icons.AutoMirrored.Filled.Notes,
-        vectorOutlined = Icons.AutoMirrored.Outlined.Notes,
+        vectorFilled = Icons.Default.Terminal,
+        vectorOutlined = Icons.Outlined.Terminal,
         isAvailableInEndpoints = {
             it.getLogs != null
         }

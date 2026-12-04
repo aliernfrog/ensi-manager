@@ -62,31 +62,19 @@ object SettingsConstant {
 
     val credits = listOf(
         CreditData(
-            name = "alieRN",
-            githubUsername = "aliernfrog",
-            description = "Ensi Manager & Ensi developer"
+            userName = "aliernfrog",
+            description = "Ensi Manager & Ensi developer",
+            fetchFromGithub = true
         ),
         CreditData(
-            name = "Infini_",
-            githubUsername = "infini0083",
-            description = "Assisting with Ensi Manager & Ensi"
+            userName = "candycanezz",
+            description = "Assisting with development",
+            fetchFromGithub = true
         ),
         CreditData(
-            name = "Exi",
-            githubUsername = "Exi277",
-            description = "Assisting with Ensi"
-        ),
-        CreditData(
-            name = "ReVanced Manager",
-            githubUsername = "revanced",
-            description = "Inspiration",
-            link = "https://github.com/revanced/revanced-manager"
-        ),
-        CreditData(
-            name = "Vendetta Manager",
-            githubUsername = "vendetta-mod",
-            description = "Inspiration",
-            link = "https://github.com/vendetta-mod/VendettaManager"
+            userName = "Exi277",
+            description = "Assisting with development",
+            fetchFromGithub = true
         )
     )
 }

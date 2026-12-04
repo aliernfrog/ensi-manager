@@ -4,6 +4,7 @@ import com.aliernfrog.ensimanager.BuildConfig
 import com.aliernfrog.ensimanager.TAG
 import com.aliernfrog.ensimanager.domain.APIState
 import com.aliernfrog.ensimanager.domain.AppState
+import com.aliernfrog.ensimanager.domain.StringsState
 import com.aliernfrog.ensimanager.impl.api.APIProfile
 import com.aliernfrog.ensimanager.repository.APIProfileRepository
 import com.aliernfrog.ensimanager.util.manager.PreferenceManager
@@ -59,4 +60,5 @@ val appModule = module {
 
     singleOf(::AppState)
     singleOf(::APIState)
+    singleOf(::StringsState)
 }

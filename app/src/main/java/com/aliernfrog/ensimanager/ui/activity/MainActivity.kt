@@ -47,6 +47,7 @@ import io.github.aliernfrog.shared.ui.screen.UpdatesScreen
 import io.github.aliernfrog.shared.ui.screen.settings.SettingsDestination
 import io.github.aliernfrog.shared.ui.sheet.CrashDetailsSheet
 import io.github.aliernfrog.shared.ui.theme.Theme
+import io.github.aliernfrog.shared.util.LocalBlurEnabledValue
 import io.github.aliernfrog.shared.util.LocalSharedString
 import io.github.aliernfrog.shared.util.SharedString
 import kotlinx.coroutines.launch
@@ -79,7 +80,8 @@ class MainActivity : AppCompatActivity() {
 
             AppTheme {
                 CompositionLocalProvider(
-                    LocalSharedString provides sharedString
+                    LocalSharedString provides sharedString,
+                    LocalBlurEnabledValue provides vm.prefs.blur.value
                 ) {
                     App(vm)
                 }
@@ -106,7 +108,6 @@ class MainActivity : AppCompatActivity() {
 
         val availableUpdates = vm.availableUpdates.collectAsStateWithLifecycle().value
         val currentVersionInfo = vm.currentVersionInfo.collectAsStateWithLifecycle().value
-        val isCompatibleWithLatestVersion = vm.isCompatibleWithLatestVersion.collectAsStateWithLifecycle().value
         val isCheckingForUpdates = vm.isCheckingForUpdates.collectAsStateWithLifecycle().value
 
         val onNavigateBackRequest: () -> Unit = {
@@ -150,7 +151,6 @@ class MainActivity : AppCompatActivity() {
                             availableUpdates = availableUpdates,
                             currentVersionInfo = currentVersionInfo,
                             isCheckingForUpdates = isCheckingForUpdates,
-                            isCompatibleWithLatestVersion = isCompatibleWithLatestVersion,
                             onCheckUpdatesRequest = {
                                 vm.checkUpdates(manuallyTriggered = true)
                             },

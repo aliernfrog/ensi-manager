@@ -19,13 +19,16 @@ try {
 
 android {
     namespace = "com.aliernfrog.ensimanager"
-    compileSdk = 36
-    buildToolsVersion = "36.1.0"
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.aliernfrog.ensimanager"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 300200
         versionName = "3.0.2"
         vectorDrawables { useSupportLibrary = true }
@@ -121,6 +124,9 @@ dependencies {
     implementation(libs.coil.okhttp)
     implementation(libs.coil.svg)
     implementation(libs.gson)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.blur.material3)
     implementation(libs.koin)
     implementation(libs.markdown)
     implementation(libs.toptoast)

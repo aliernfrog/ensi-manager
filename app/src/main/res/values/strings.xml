@@ -11,6 +11,8 @@
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
     <string name="action_done">Done</string>
+    <string name="action_scroll_top">Scroll to top</string>
+    <string name="action_scroll_bottom">Scroll to bottom</string>
     <string name="action_password_show">Show password</string>
     <string name="action_password_hide">Hide password</string>
     <string name="action_search_placeholder">Search..</string>
@@ -118,6 +120,11 @@
     <string name="settings_appearance_materialYou_unavailable">Only available on Android 12 and above</string>
     <string name="settings_appearance_pitchBlack">Pitch black</string>
     <string name="settings_appearance_pitchBlack_description">Pitch black background when dark mode is enabled</string>
+    <string name="settings_appearance_effects">Effects</string>
+    <string name="settings_appearance_effects_blur">Blur effects</string>
+    <string name="settings_appearance_effects_blur_description">Transparency and blur effects across the app.\nMay reduce performance and battery life when enabled</string>
+    <string name="settings_appearance_effects_bottomGradient">Bottom gradient</string>
+    <string name="settings_appearance_effects_bottomGradient_description">Gradient under the floating navigation bar</string>
     <string name="settings_api">API profiles</string>
     <string name="settings_api_description">Configure behavior for API profiles</string>
     <string name="settings_api_rememberLast">Remember last selected API profile</string>
@@ -147,10 +154,11 @@
     <string name="settings_about_issues">Issues &amp; feedback</string>
     <string name="settings_about_issues_title">Having issues or feedback?</string>
     <string name="settings_about_issues_description">You can use the following links to report issues, get help, or provide feedback about Ensi Manager</string>
+    <string name="settings_about_issues_tapToExpand">Tap for more information</string>
     <string name="settings_about_issues_githubIssues">GitHub Issues</string>
     <string name="settings_about_issues_discord">Discord server</string>
     <string name="settings_about_issues_copyDebugInfo">Copy debug information</string>
-    <string name="settings_about_issues_copyDebugInfo_description">Including this in bug reports is recommended</string>
+    <string name="settings_about_issues_copyDebugInfo_description">Make sure to include debug information in bug reports</string>
     <string name="settings_about_issues_copyDebugInfo_clipLabel">Ensi Manager debug info</string>
     <string name="settings_about_issues_copyDebugInfo_copied">Copied debug information</string>
     <string name="settings_about_credits">Credits</string>
@@ -177,7 +185,6 @@
     <string name="updates">Updates</string>
     <string name="updates_changelog">Changelog</string>
     <string name="updates_noChangelog">Updates must be checked in order to fetch the changelog</string>
-    <string name="updates_incompatible">Latest version of Ensi Manager requires at least Android {ANDROID_VERSION}</string>
     <string name="updates_checkUpdates">Check updates</string>
     <string name="updates_currentVersion">Current version</string>
     <string name="updates_prerelease">Pre-release</string>
@@ -188,13 +195,15 @@
 
     <string name="crashHandler_title">Oops!</string>
     <string name="crashHandler_description">Ensi Manager encountered an unexpected error and crashed</string>
-    <string name="crashHandler_report">Please click the button below to send crash report to Ensi Manager developer, this requires no additional steps</string>
+    <string name="crashHandler_report">Please click the button below to send crash report to the developer, this requires no additional steps</string>
+    <string name="crashHandler_stackTrace">Stack trace</string>
+    <string name="crashHandler_message_description">You can optionally leave a message to explain how the crash occurred.\nTo send the report without a message, leave the text field empty and click send crash report button below</string>
+    <string name="crashHandler_message_placeholder">(Optional) Explain how the crash occurred</string>
     <string name="crashHandler_sendReport">Send crash report</string>
     <string name="crashHandler_sendReport_sent">Sent report</string>
     <string name="crashHandler_restartApp">Restart app</string>
     <string name="crashHandler_support">Support</string>
     <string name="crashHandler_support_description">Tap to expand support links</string>
-    <string name="crashHandler_support_guide">To report this crash to Ensi Manager developer directly, use Discord or GitHub links below.\nMake sure to copy and include the crash details in your report to speed up the process</string>
+    <string name="crashHandler_support_guide">To report this crash to the developer directly, use Discord or GitHub links below.\nMake sure to copy and include the crash details in your report to speed up the process</string>
     <string name="crashHandler_support_copyDetails">Copy crash details</string>
-    <string name="crashHandler_stackTrace">Stack trace</string>
 </resources>
