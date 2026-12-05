@@ -1,8 +1,10 @@
 package com.aliernfrog.ensimanager.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Column
@@ -67,8 +69,8 @@ fun LazyListControlButtons(
 
         AnimatedVisibility(
             visible = !isAtBottom,
-            enter = fadeIn() + slideInHorizontally { it },
-            exit = fadeOut() + slideOutHorizontally { it }
+            enter = fadeIn() + slideInHorizontally { it } + expandVertically(),
+            exit = fadeOut() + slideOutHorizontally { it } + shrinkVertically()
         ) {
             SmallFloatingActionButton(
                 onClick = {
