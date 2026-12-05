@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -104,7 +103,6 @@ class MainActivity : AppCompatActivity() {
     fun App(vm: MainViewModel) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val applyImePadding = !vm.appState.navController.isAtMainDestination
 
         val availableUpdates = vm.availableUpdates.collectAsStateWithLifecycle().value
         val currentVersionInfo = vm.currentVersionInfo.collectAsStateWithLifecycle().value
@@ -122,12 +120,7 @@ class MainActivity : AppCompatActivity() {
         AppContainer {
             NavDisplay(
                 backStack = vm.appState.navController.backStack,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .let {
-                        // MainDestinationGroup handles imePadding, so skip it here if we are at MainDestinationGroup
-                        if (applyImePadding) it.imePadding() else it
-                    },
+                modifier = Modifier.fillMaxSize(),
                 entryProvider = entryProvider {
                     entry<MainDestinationGroup> { _ ->
                         MainDestinationContent(vm)
