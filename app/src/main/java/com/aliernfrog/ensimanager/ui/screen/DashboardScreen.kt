@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -29,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
@@ -41,7 +40,9 @@ import com.aliernfrog.ensimanager.ui.dialog.DestructiveActionDialog
 import com.aliernfrog.ensimanager.ui.dialog.ImageDialog
 import com.aliernfrog.ensimanager.ui.viewmodel.DashboardViewModel
 import com.aliernfrog.ensimanager.util.extension.toastSummary
-import io.github.aliernfrog.shared.ui.component.AppScaffold
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.aliernfrog.shared.ui.component.AppScaffoldNoContentPadding
 import io.github.aliernfrog.shared.ui.component.AppTopBar
 import io.github.aliernfrog.shared.ui.component.HorizontalSegmentor
 import io.github.aliernfrog.shared.ui.component.VerticalSegmentor
@@ -54,22 +55,24 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.nio.ByteBuffer
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
+    bottomPadding: Dp,
     vm: DashboardViewModel = koinViewModel(),
     onNavigateRequest: (Any) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val hazeState = rememberHazeState()
 
     LaunchedEffect(vm.dashboardData) {
         if (vm.dashboardData == null) vm.fetchDashboardData()
     }
 
-    AppScaffold(
+    AppScaffoldNoContentPadding(
         topBar = {
           AppTopBar(
               title = stringResource(R.string.dashboard),
+              hazeState = hazeState,
               scrollBehavior = it,
               actions = {
                   SettingsButton(
@@ -81,7 +84,7 @@ fun DashboardScreen(
           )
         },
         topAppBarState = vm.topAppBarState
-    ) {
+    ) { paddingValues ->
         PullToRefreshBox(
             isRefreshing = vm.isFetching,
             onRefresh = { scope.launch {
@@ -91,8 +94,10 @@ fun DashboardScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .hazeSource(hazeState)
                     .verticalScroll(vm.scrollState)
-                    .navigationBarsPadding()
+                    .padding(paddingValues)
+                    .padding(bottom = bottomPadding)
             ) {
                 ScreenContent(vm)
             }

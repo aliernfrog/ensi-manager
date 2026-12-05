@@ -36,7 +36,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -58,10 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -72,7 +69,9 @@ import com.aliernfrog.ensimanager.ui.component.api.DecryptionCard
 import com.aliernfrog.ensimanager.ui.sheet.APIProfileSheet
 import com.aliernfrog.ensimanager.ui.viewmodel.APIProfilesViewModel
 import com.aliernfrog.ensimanager.util.extension.showSuccessToast
-import io.github.aliernfrog.shared.ui.component.AppScaffold
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.aliernfrog.shared.ui.component.AppScaffoldNoContentPadding
 import io.github.aliernfrog.shared.ui.component.AppSmallTopBar
 import io.github.aliernfrog.shared.ui.component.ButtonIcon
 import io.github.aliernfrog.shared.ui.component.CardWithActions
@@ -80,6 +79,7 @@ import io.github.aliernfrog.shared.ui.component.FloatingActionButton
 import io.github.aliernfrog.shared.ui.component.TextWithIcon
 import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveRowHeader
 import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveRowIcon
+import io.github.aliernfrog.shared.ui.component.util.BottomSpacer
 import io.github.aliernfrog.shared.ui.dialog.DeleteConfirmationDialog
 import io.github.aliernfrog.shared.ui.theme.AppComponentShape
 import io.github.aliernfrog.shared.ui.theme.AppFABPadding
@@ -87,7 +87,7 @@ import io.github.aliernfrog.shared.util.extension.horizontalFadingEdge
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun APIProfilesScreen(
     vm: APIProfilesViewModel = koinViewModel(),
@@ -96,6 +96,7 @@ fun APIProfilesScreen(
     onNavigateBackRequest: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
+    val hazeState = rememberHazeState()
 
     val apiProfiles = vm.apiProfiles.collectAsStateWithLifecycle().value
     val isAnyProfileFetching = apiProfiles.any { it.isFetching }
@@ -105,13 +106,14 @@ fun APIProfilesScreen(
             vm.apiState.refetchAllProfiles()
     }
 
-    AppScaffold(
+    AppScaffoldNoContentPadding(
         topBar = {
             AppSmallTopBar(
                 title = stringResource(
                     if (isInitialScreen) R.string.app_name
                     else R.string.api_profiles
                 ),
+                hazeState = hazeState,
                 scrollBehavior = it,
                 onNavigationClick = onNavigateBackRequest,
                 actions = {
@@ -137,15 +139,24 @@ fun APIProfilesScreen(
         floatingActionButton = {
             AnimatedVisibility(apiProfiles.isNotEmpty()) {
                 FloatingActionButton(
-                    icon = Icons.Default.Add
+                    icon = Icons.Default.Add,
+                    modifier = Modifier.navigationBarsPadding()
                 ) { scope.launch {
                     vm.openProfileSheetToAddNew()
                 } }
             }
         },
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    ) {
-        LazyColumn(Modifier.fillMaxSize()) {
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState)
+        ) {
+            item {
+                Spacer(Modifier.height(paddingValues.calculateTopPadding()))
+            }
+
             if (vm.apiState.dataEncryptionEnabled && !vm.apiState.dataDecrypted) item {
                 DecryptionCard(
                     onDecryptRequest = {
@@ -192,7 +203,9 @@ fun APIProfilesScreen(
             }
 
             item {
-                Spacer(Modifier.navigationBarsPadding().height(AppFABPadding))
+                BottomSpacer(Modifier.padding(
+                    bottom = paddingValues.calculateBottomPadding() + AppFABPadding
+                ))
             }
         }
     }
@@ -211,8 +224,6 @@ fun APIProfilesScreen(
     )
 }
 
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ProfileCard(
     vm: APIProfilesViewModel,
@@ -220,7 +231,6 @@ private fun ProfileCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
     val clickable = profile.isAvailable
 
@@ -352,9 +362,7 @@ private fun ProfileCard(
             modifier = Modifier
                 .align(Alignment.End)
                 .horizontalFadingEdge(
-                    scrollState = rowScrollState,
-                    edgeColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    isRTL = layoutDirection == LayoutDirection.Rtl
+                    scrollState = rowScrollState
                 )
                 .horizontalScroll(rowScrollState, reverseScrolling = true)
                 .padding(
@@ -386,7 +394,6 @@ private fun ProfileCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EncryptionCard(
     onDismissRequest: () -> Unit,

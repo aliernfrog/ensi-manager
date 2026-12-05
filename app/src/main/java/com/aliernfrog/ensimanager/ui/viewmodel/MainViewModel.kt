@@ -3,7 +3,6 @@ package com.aliernfrog.ensimanager.ui.viewmodel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PriorityHigh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aliernfrog.ensimanager.R
@@ -20,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 class MainViewModel(
     val prefs: PreferenceManager,
     val appState: AppState,
@@ -34,7 +32,6 @@ class MainViewModel(
 
     val availableUpdates = versionManager.availableUpdates
     val currentVersionInfo = versionManager.currentVersionInfo
-    val isCompatibleWithLatestVersion = versionManager.isCompatibleWithLatestVersion
     val isCheckingForUpdates = versionManager.isCheckingForUpdates
 
     fun checkUpdates(

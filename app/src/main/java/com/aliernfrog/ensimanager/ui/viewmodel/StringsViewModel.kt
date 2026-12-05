@@ -17,6 +17,7 @@ import com.aliernfrog.ensimanager.data.api.APIStringsCategory
 import com.aliernfrog.ensimanager.data.isSuccessful
 import com.aliernfrog.ensimanager.data.summary
 import com.aliernfrog.ensimanager.domain.APIState
+import com.aliernfrog.ensimanager.domain.StringsState
 import com.aliernfrog.ensimanager.util.extension.showErrorToast
 import com.aliernfrog.ensimanager.util.extension.showReportableErrorToast
 import com.aliernfrog.ensimanager.util.extension.toastSummary
@@ -28,14 +29,16 @@ import org.json.JSONObject
 @OptIn(ExperimentalMaterial3Api::class)
 class StringsViewModel(
     context: Context,
+    private val stringsState: StringsState,
     private val topToastState: TopToastState,
     private val apiState: APIState,
     private val gson: Gson
 ) : ViewModel() {
-    val topAppBarState = TopAppBarState(0F, 0F, 0F)
     val lazyListState = LazyListState()
-    val addStringSheetState = createSheetStateWithDensity(skipPartiallyExpanded = true, Density(context))
+    val topAppBarState = TopAppBarState(0F, 0F, 0F)
     val stringSheetState = createSheetStateWithDensity(skipPartiallyExpanded = false, Density(context))
+    val addStringSheetState
+        get() = stringsState.addStringSheetState
 
     var filter by mutableStateOf("")
     val isFetching get() = apiState.chosenProfile?.isFetching == true
