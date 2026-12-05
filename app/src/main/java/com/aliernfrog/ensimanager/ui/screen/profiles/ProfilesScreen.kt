@@ -86,7 +86,6 @@ import io.github.aliernfrog.shared.util.extension.horizontalFadingEdge
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfilesScreen(
     vm: ProfilesViewModel = koinViewModel(),
@@ -208,6 +207,7 @@ fun ProfilesScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileCard(
     vm: ProfilesViewModel,
@@ -215,8 +215,6 @@ private fun ProfileCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val layoutDirection = LocalLayoutDirection.current
-    val scope = rememberCoroutineScope()
     val clickable = profile.isAvailable
 
     val profileColor = remember(profile) {

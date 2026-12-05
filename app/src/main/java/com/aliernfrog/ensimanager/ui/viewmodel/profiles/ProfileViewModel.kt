@@ -1,5 +1,6 @@
 package com.aliernfrog.ensimanager.ui.viewmodel.profiles
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +32,12 @@ class ProfileViewModel(
     var name by mutableStateOf(editingProfile?.name ?: "")
     var color by mutableIntStateOf(editingProfile?.color ?: Color.randomWithoutTransparency().toArgb())
     var endpointsURL by mutableStateOf(editingProfile?.endpointsURL ?: "")
-    var authorization by mutableStateOf(editingProfile?.authorization ?: "")
     var sha256 by mutableStateOf(editingProfile?.trustedSha256 ?: "")
     var manualFetch by mutableStateOf(editingProfile?.manualFetch ?: false)
+
+    val authorizationFieldState = TextFieldState(
+        initialText = editingProfile?.authorization ?: ""
+    )
 
     var showAuthorization by mutableStateOf(false)
     var certDialogProfile by mutableStateOf<APIProfile?>(null)
@@ -46,7 +50,7 @@ class ProfileViewModel(
                 name = name,
                 color = color,
                 endpointsURL = endpointsURL,
-                authorization = authorization,
+                authorization = authorizationFieldState.text.toString(),
                 trustedSha256 = sha256.ifBlank { null },
                 manualFetch = manualFetch
             )

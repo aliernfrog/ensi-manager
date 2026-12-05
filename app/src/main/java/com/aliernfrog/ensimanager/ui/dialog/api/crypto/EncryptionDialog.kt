@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -15,11 +17,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,25 +34,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.aliernfrog.ensimanager.R
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EncryptionDialog(
     onDismissRequest: () -> Unit,
     onEncryptRequest: (password: String, onFinish: () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var password by rememberSaveable { mutableStateOf("") }
+    val passwordFieldState = rememberTextFieldState()
+    val confirmationPasswordFieldState = rememberTextFieldState()
     var showPassword by rememberSaveable { mutableStateOf(false) }
-    var confirmationPassword by rememberSaveable { mutableStateOf("") }
     var encrypting by rememberSaveable { mutableStateOf(false) }
 
     val passwordMatches by remember { derivedStateOf {
-        password == confirmationPassword
+        passwordFieldState.text.toString() == confirmationPasswordFieldState.text.toString()
     } }
 
     AlertDialog(
@@ -60,12 +58,14 @@ fun EncryptionDialog(
             Button(
                 onClick = {
                     encrypting = true
-                    onEncryptRequest(password) {
+                    onEncryptRequest(
+                        passwordFieldState.text.toString()
+                    ) {
                         encrypting = false
                     }
                 },
                 shapes = ButtonDefaults.shapes(),
-                enabled = !encrypting && passwordMatches && confirmationPassword.isNotEmpty()
+                enabled = !encrypting && passwordMatches && confirmationPasswordFieldState.text.isNotEmpty()
             ) {
                 Box {
                     Text(
@@ -104,10 +104,9 @@ fun EncryptionDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                OutlinedSecureTextField(
+                    state = passwordFieldState,
+                    textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
                     enabled = !encrypting,
                     modifier = Modifier.fillMaxWidth(),
                     label = {
@@ -128,17 +127,16 @@ fun EncryptionDialog(
                     }
                 )
 
-                OutlinedTextField(
-                    value = confirmationPassword,
-                    onValueChange = { confirmationPassword = it },
-                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                OutlinedSecureTextField(
+                    state = confirmationPasswordFieldState,
+                    textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
                     enabled = !encrypting,
                     modifier = Modifier.fillMaxWidth(),
-                    isError = !passwordMatches && confirmationPassword.isNotEmpty(),
+                    isError = !passwordMatches && confirmationPasswordFieldState.text.isNotEmpty(),
                     label = {
                         Text(stringResource(R.string.api_crypto_encrypt_confirmationPassword))
                     },
-                    supportingText = if (!passwordMatches && confirmationPassword.isNotEmpty()) { {
+                    supportingText = if (!passwordMatches && confirmationPasswordFieldState.text.isNotEmpty()) { {
                         Text(stringResource(R.string.api_crypto_encrypt_confirmationPassword_fail))
                     } } else null
                 )

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Label
@@ -25,9 +26,9 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -43,8 +44,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aliernfrog.ensimanager.R
@@ -52,7 +51,9 @@ import com.aliernfrog.ensimanager.ui.component.api.ProfileIcon
 import com.aliernfrog.ensimanager.ui.dialog.api.crypto.togglePasswordVisibilityText
 import com.aliernfrog.ensimanager.ui.dialog.api.ssl.CertConfirmationDialog
 import com.aliernfrog.ensimanager.ui.viewmodel.profiles.ProfileViewModel
-import io.github.aliernfrog.shared.ui.component.AppScaffold
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.aliernfrog.shared.ui.component.AppScaffoldNoContentPadding
 import io.github.aliernfrog.shared.ui.component.AppSmallTopBar
 import io.github.aliernfrog.shared.ui.component.FadeVisibility
 import io.github.aliernfrog.shared.ui.component.IconButtonWithTooltip
@@ -61,14 +62,16 @@ import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveRowIcon
 import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveSection
 import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveSwitchRow
 import io.github.aliernfrog.shared.ui.component.util.AnimatedVisibilityShadowWorkaround
+import io.github.aliernfrog.shared.ui.component.util.BottomSpacer
 import io.github.aliernfrog.shared.ui.theme.AppFABPadding
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     vm: ProfileViewModel,
     onNavigateBackRequest: () -> Unit
 ) {
+    val hazeState = rememberHazeState()
     val existingProfiles = vm.apiState.apiProfiles.collectAsStateWithLifecycle().value
 
     val isNameUnique = !existingProfiles.any {
@@ -100,12 +103,13 @@ fun ProfileScreen(
         )
     }
 
-    AppScaffold(
+    AppScaffoldNoContentPadding(
         topBar = { scrollBehavior ->
             AppSmallTopBar(
                 title = vm.editingProfile?.let {
                     stringResource(R.string.profiles_edit_title).format(it.name)
                 } ?: stringResource(R.string.profiles_add_save),
+                hazeState = hazeState,
                 scrollBehavior = scrollBehavior,
                 onNavigationClick = onNavigateBackRequest
             )
@@ -129,12 +133,13 @@ fun ProfileScreen(
             }
         },
         scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    ) {
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .hazeSource(hazeState)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = AppFABPadding)
+                .padding(paddingValues)
                 .navigationBarsPadding()
         ) {
             ProfileIcon(
@@ -221,9 +226,8 @@ fun ProfileScreen(
                     )
                 },
                 {
-                    TextField(
-                        value = vm.authorization,
-                        onValueChange = { vm.authorization = it },
+                    SecureTextField(
+                        state = vm.authorizationFieldState,
                         label = { Text(stringResource(R.string.profiles_add_authorization)) },
                         leadingIcon = {
                             ExpressiveRowIcon(
@@ -231,6 +235,8 @@ fun ProfileScreen(
                                 modifier = Modifier.padding(start = 18.dp, end = 12.dp)
                             )
                         },
+                        textObfuscationMode = if (vm.showAuthorization) TextObfuscationMode.Visible
+                        else TextObfuscationMode.RevealLastTyped,
                         supportingText = { Text(stringResource(R.string.profiles_add_authorization_info)) },
                         trailingIcon = {
                             IconButtonWithTooltip(
@@ -244,7 +250,6 @@ fun ProfileScreen(
                                 }
                             )
                         },
-                        visualTransformation = if (vm.showAuthorization) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions.Default.copy(
                             keyboardType = if (vm.showAuthorization) KeyboardType.Text else KeyboardType.Password
                         ),
@@ -295,6 +300,10 @@ fun ProfileScreen(
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
             }
+
+            BottomSpacer(Modifier.padding(
+                bottom = AppFABPadding
+            ))
         }
     }
 }
