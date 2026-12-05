@@ -1,72 +1,64 @@
 package com.aliernfrog.ensimanager.ui.screen
 
-import android.annotation.SuppressLint
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aliernfrog.ensimanager.R
-import com.aliernfrog.ensimanager.ui.component.AppScaffold
-import com.aliernfrog.ensimanager.ui.component.AppTopBar
-import com.aliernfrog.ensimanager.ui.component.FloatingActionButton
+import com.aliernfrog.ensimanager.data.api.APIStringsCategory
+import com.aliernfrog.ensimanager.ui.component.LazyListControlButtons
 import com.aliernfrog.ensimanager.ui.component.SearchField
-import com.aliernfrog.ensimanager.ui.component.SegmentedButtons
 import com.aliernfrog.ensimanager.ui.component.SettingsButton
 import com.aliernfrog.ensimanager.ui.sheet.AddStringSheet
 import com.aliernfrog.ensimanager.ui.sheet.StringSheet
-import com.aliernfrog.ensimanager.ui.theme.AppFABPadding
 import com.aliernfrog.ensimanager.ui.viewmodel.StringsViewModel
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.aliernfrog.shared.ui.component.AppScaffoldNoContentPadding
+import io.github.aliernfrog.shared.ui.component.AppTopBar
+import io.github.aliernfrog.shared.ui.component.SingleChoiceConnectedButtonGroup
+import io.github.aliernfrog.shared.ui.component.util.BottomSpacer
+import io.github.aliernfrog.shared.ui.theme.AppFABPadding
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StringsScreen(
-    stringsViewModel: StringsViewModel = koinViewModel(),
+    bottomPadding: Dp,
+    vm: StringsViewModel = koinViewModel(),
     onNavigateSettingsRequest: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val hazeState = rememberHazeState()
 
-    LaunchedEffect(stringsViewModel.categories) {
-        if (stringsViewModel.categories.isEmpty()) stringsViewModel.fetchStrings()
+    LaunchedEffect(vm.categories) {
+        if (vm.categories.isEmpty()) vm.fetchStrings()
     }
 
-    AppScaffold(
+    AppScaffoldNoContentPadding(
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.strings),
+                hazeState = hazeState,
                 scrollBehavior = it,
                 actions = {
                     SettingsButton(
@@ -75,43 +67,84 @@ fun StringsScreen(
                 }
             )
         },
-        topAppBarState = stringsViewModel.topAppBarState
-    ) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        topAppBarState = vm.topAppBarState
+    ) { paddingValues ->
+        Box(
+            contentAlignment = Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxWidth()
+                .hazeSource(hazeState)
+        ) {
             PullToRefreshBox(
-                isRefreshing = stringsViewModel.isFetching,
+                isRefreshing = vm.isFetching,
                 onRefresh = { scope.launch {
-                    stringsViewModel.fetchStrings()
+                    vm.fetchStrings()
                 } }
             ) {
-                StringsList()
+                StringsList(
+                    vm = vm,
+                    extraBottomPadding = bottomPadding,
+                    paddingValues = paddingValues
+                )
             }
-            FloatingButtons(
-                scrollTopButtonModifier = Modifier.align(Alignment.TopEnd),
-                bottomButtonsColumnModifier = Modifier.align(Alignment.BottomEnd),
-                scrollBottomButtonModifier = Modifier.align(Alignment.TopEnd),
-                addStringButtonModifier = Modifier.align(Alignment.BottomEnd)
+
+            LazyListControlButtons(
+                lazyListState = vm.lazyListState,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        bottom = maxOf(bottomPadding, AppFABPadding) + 8.dp
+                    )
             )
         }
     }
 
-    AddStringSheet()
-    StringSheet()
+    AddStringSheet(
+        state = vm.addStringSheetState,
+        currentCategory = vm.currentCategory,
+        onAddStringRequest = { scope.launch {
+            vm.addString(it)
+            vm.addStringSheetState.hide()
+        } }
+    )
+    StringSheet(
+        state = vm.stringSheetState,
+        string = vm.chosenString,
+        stringCategory = vm.chosenStringCategory,
+        onDeleteStringRequest = { scope.launch {
+            vm.deleteChosenWord()
+            vm.stringSheetState.hide()
+        } }
+    )
 }
 
 @Composable
 private fun StringsList(
-    stringsViewModel: StringsViewModel = koinViewModel()
+    vm: StringsViewModel,
+    extraBottomPadding: Dp,
+    paddingValues: PaddingValues
 ) {
-    val list = stringsViewModel.currentCategoryList
+    val list = vm.currentCategoryList
     val scope = rememberCoroutineScope()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        state = stringsViewModel.lazyListState
+        state = vm.lazyListState
     ) {
         item {
-            ListControls(stringsShown = list.size)
+            Spacer(Modifier.height(paddingValues.calculateTopPadding()))
         }
+
+        item {
+            ListControls(
+                stringsShown = list.size,
+                categories = vm.categories,
+                currentCategoryIndex = vm.currentCategoryIndex,
+                onCategoryIndexChange = { vm.currentCategoryIndex = it },
+                filter = vm.filter,
+                onFilterChange = { vm.filter = it }
+            )
+        }
+
         items(list) {
             Card(
                 modifier = Modifier
@@ -121,7 +154,7 @@ private fun StringsList(
                         horizontal = 8.dp
                     ),
                 onClick = { scope.launch {
-                    stringsViewModel.showStringSheet(it)
+                    vm.showStringSheet(it)
                 } }
             ) {
                 Text(
@@ -133,20 +166,27 @@ private fun StringsList(
                 )
             }
         }
+
         item {
-            Spacer(Modifier.navigationBarsPadding().height(AppFABPadding))
+            BottomSpacer(Modifier.padding(
+                bottom = paddingValues.calculateBottomPadding() + extraBottomPadding
+            ))
         }
     }
 }
 
 @Composable
 private fun ListControls(
-    stringsViewModel: StringsViewModel = koinViewModel(),
-    stringsShown: Int
+    stringsShown: Int,
+    categories: List<APIStringsCategory>,
+    currentCategoryIndex: Int,
+    onCategoryIndexChange: (Int) -> Unit,
+    filter: String,
+    onFilterChange: (String) -> Unit
 ) {
     SearchField(
-        query = stringsViewModel.filter,
-        onQueryChange = { stringsViewModel.filter = it },
+        query = filter,
+        onQueryChange = onFilterChange,
         modifier = Modifier
             .fillMaxWidth()
             .offset(y = (-12).dp)
@@ -156,76 +196,15 @@ private fun ListControls(
             )
     )
 
-    SegmentedButtons(
-        options = stringsViewModel.categories.map { it.title },
-        selectedIndex = stringsViewModel.currentCategoryIndex,
-        modifier = Modifier.fillMaxWidth().padding(8.dp)
-    ) {
-        stringsViewModel.currentCategoryIndex = it
-    }
+    SingleChoiceConnectedButtonGroup(
+        choices = categories.map { it.title },
+        selectedIndex = currentCategoryIndex,
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        onSelect = onCategoryIndexChange
+    )
 
     Text(
         text = stringResource(R.string.strings_shownStrings).replace("{COUNT}", stringsShown.toString()),
         modifier = Modifier.padding(horizontal = 8.dp)
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("ModifierParameter")
-@Composable
-private fun FloatingButtons(
-    stringsViewModel: StringsViewModel = koinViewModel(),
-    scrollTopButtonModifier: Modifier,
-    bottomButtonsColumnModifier: Modifier,
-    scrollBottomButtonModifier: Modifier,
-    addStringButtonModifier: Modifier
-) {
-    val scope = rememberCoroutineScope()
-    val firstVisibleItemIndex by remember {
-        derivedStateOf { stringsViewModel.lazyListState.firstVisibleItemIndex }
-    }
-    val layoutInfo by remember {
-        derivedStateOf { stringsViewModel.lazyListState.layoutInfo }
-    }
-
-    AnimatedVisibility(
-        visible = firstVisibleItemIndex > 0,
-        modifier = scrollTopButtonModifier,
-        enter = scaleIn() + fadeIn(),
-        exit = scaleOut() + fadeOut()
-    ) {
-        FloatingActionButton(
-            icon = Icons.Outlined.KeyboardArrowUp
-        ) { scope.launch {
-            stringsViewModel.lazyListState.animateScrollToItem(0)
-        } }
-    }
-
-    Column(bottomButtonsColumnModifier) {
-        AnimatedVisibility(
-            visible = isAtBottom(layoutInfo),
-            modifier = scrollBottomButtonModifier,
-            enter = scaleIn() + fadeIn(),
-            exit = scaleOut() + fadeOut()
-        ) {
-            FloatingActionButton(
-                icon = Icons.Outlined.KeyboardArrowDown
-            ) { scope.launch {
-                stringsViewModel.lazyListState.animateScrollToItem(stringsViewModel.lazyListState.layoutInfo.totalItemsCount + 1)
-            } }
-        }
-
-        FloatingActionButton(
-            icon = Icons.Outlined.Add,
-            modifier = addStringButtonModifier,
-            containerColor = MaterialTheme.colorScheme.primary
-        ) { scope.launch {
-            stringsViewModel.addStringSheetState.show()
-        } }
-    }
-}
-
-private fun isAtBottom(layoutInfo: LazyListLayoutInfo): Boolean {
-    val lastItem = layoutInfo.visibleItemsInfo.lastOrNull() ?: return true
-    return lastItem.index < layoutInfo.totalItemsCount-1
 }
