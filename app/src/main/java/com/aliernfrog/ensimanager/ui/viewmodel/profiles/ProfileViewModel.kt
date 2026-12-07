@@ -60,7 +60,7 @@ class ProfileViewModel(
             if (editingProfile != null) apiState.updateProfile(editingProfile.id, profile)
             else apiState.addProfile(profile)
             appState.navController.removeLastIfMultiple()
-            topToastState.showSuccessToast(R.string.profiles_add_saved)
+            topToastState.showSuccessToast(R.string.profile_saved)
         }
         fetching = false
     }

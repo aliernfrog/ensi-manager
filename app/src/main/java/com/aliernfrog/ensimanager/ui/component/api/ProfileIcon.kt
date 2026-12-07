@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import com.aliernfrog.ensimanager.util.extension.contrastingContentColor
 
 @Composable
 fun ProfileIcon(
@@ -35,7 +35,9 @@ fun ProfileIcon(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .background(containerColor)
+            .background(
+                if (showFallback) containerColor else Color.Transparent
+            )
     ) {
         AsyncImage(
             model = model,
@@ -48,7 +50,7 @@ fun ProfileIcon(
 
         if (showFallback) Text(
             text = profileName.firstOrNull()?.uppercase() ?: "-",
-            color = contentColorFor(containerColor),
+            color = containerColor.contrastingContentColor,
             fontSize = with(LocalDensity.current) {
                 (size.toPx() * 0.5f).toSp()
             },

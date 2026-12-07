@@ -179,7 +179,7 @@ fun ProfilesScreen(
                         shapes = ButtonDefaults.shapes()
                     ) {
                         ButtonIcon(rememberVectorPainter(Icons.Default.Add))
-                        Text(stringResource(R.string.profiles_add_save))
+                        Text(stringResource(R.string.profile_save))
                     }
                 }
             } else if (!vm.apiState.dataEncryptionEnabled && !vm.prefs.encryptionSuggestionDismissed.value) item {

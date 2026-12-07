@@ -41,7 +41,7 @@ fun CertConfirmationDialog(
                 shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(
-                    if (hasKeyAndNoError) R.string.api_ssl_trust else R.string.profiles_add_save
+                    if (hasKeyAndNoError) R.string.api_ssl_trust else R.string.profile_save
                 ))
             }
         },
