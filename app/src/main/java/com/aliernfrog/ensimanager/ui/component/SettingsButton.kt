@@ -7,10 +7,10 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,10 +24,11 @@ import com.aliernfrog.ensimanager.domain.APIState
 import com.aliernfrog.ensimanager.domain.AppState
 import com.aliernfrog.ensimanager.ui.component.api.ProfileIcon
 import com.aliernfrog.ensimanager.util.extension.randomWithoutTransparency
+import io.github.aliernfrog.shared.ui.component.PlainTextTooltipContainer
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsButton(
     modifier: Modifier = Modifier,
@@ -47,25 +48,34 @@ fun SettingsButton(
 
     @Composable
     fun BadgedIconButton(content: @Composable () -> Unit) {
-        IconButton(
-            shapes = IconButtonDefaults.shapes(),
-            modifier = modifier,
-            enabled = enabled,
-            onClick = {
-                if (profileSwitcher) scope.launch {
-                    apiState.profileSwitcherSheetState.show()
-                } else {
-                    onNavigateSettingsRequest()
-                    appState.showUpdateNotification = false
-                }
-            }
+        PlainTextTooltipContainer(
+            tooltipText = stringResource(
+                if (profileSwitcher) R.string.profileSwitcher
+                else R.string.settings
+            ) + if (appState.showUpdateNotification) ", ${stringResource(R.string.profileSwitcher_update)}"
+            else "",
+            positioning = TooltipAnchorPosition.Below,
+            modifier = modifier
         ) {
-            if (appState.showUpdateNotification) BadgedBox(
-                badge = { Badge() }
+            IconButton(
+                shapes = IconButtonDefaults.shapes(),
+                enabled = enabled,
+                onClick = {
+                    if (profileSwitcher) scope.launch {
+                        apiState.profileSwitcherSheetState.show()
+                    } else {
+                        onNavigateSettingsRequest()
+                        appState.showUpdateNotification = false
+                    }
+                }
             ) {
-                content()
+                if (appState.showUpdateNotification) BadgedBox(
+                    badge = { Badge() }
+                ) {
+                    content()
+                }
+                else content()
             }
-            else content()
         }
     }
 

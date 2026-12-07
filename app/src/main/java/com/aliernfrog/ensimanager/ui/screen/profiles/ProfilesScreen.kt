@@ -37,13 +37,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +89,7 @@ import io.github.aliernfrog.shared.util.extension.horizontalFadingEdge
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfilesScreen(
     vm: ProfilesViewModel = koinViewModel(),
@@ -123,15 +123,15 @@ fun ProfilesScreen(
                 scrollBehavior = it,
                 onNavigationClick = onNavigateBackRequest,
                 actions = {
-                    IconButton(
+                    IconButtonWithTooltip(
+                        icon = rememberVectorPainter(Icons.Default.Refresh),
+                        contentDescription = stringResource(R.string.action_refresh),
+                        enabled = !isAnyProfileFetching,
+                        tooltipPositioning = TooltipAnchorPosition.Below,
                         onClick = { scope.launch {
                             vm.apiState.refetchAllProfiles()
-                        } },
-                        shapes = IconButtonDefaults.shapes(),
-                        enabled = !isAnyProfileFetching
-                    ) {
-                        Icon(Icons.Default.Refresh, null)
-                    }
+                        } }
+                    )
 
                     onNavigateSettingsRequest?.let { onClick ->
                         SettingsButton(

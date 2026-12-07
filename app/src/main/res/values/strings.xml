@@ -11,6 +11,7 @@
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
     <string name="action_done">Done</string>
+    <string name="action_refresh">Refresh</string>
     <string name="action_scroll_top">Scroll to top</string>
     <string name="action_scroll_bottom">Scroll to bottom</string>
     <string name="action_password_show">Show password</string>
