@@ -36,6 +36,10 @@ class APIProfile(
     val manualFetch: Boolean,
     val hide: Boolean
 ): KoinComponent {
+    companion object {
+        const val ENDPOINT_NULL_ERROR = "Endpoint is null"
+    }
+
     val id = endpointsURL
 
     var endpoints by mutableStateOf<APIEndpoints?>(null)
@@ -57,13 +61,18 @@ class APIProfile(
 
     suspend fun doRequest(endpointSelector: (APIEndpoints) -> APIEndpoint?, body: JSONObject? = null): HTTPResponse {
         val apiState by inject<APIState>()
-        val endpoint = endpoints?.let {
+        val generateError: (String) -> HTTPResponse = {
+            HTTPResponse(
+                statusCode = 0,
+                responseBody = it,
+                error = it
+            )
+        }
+
+        val endpoint = endpoints.let {
+            if (it == null) return generateError("Endpoints data is null")
             endpointSelector(it)
-        } ?: return HTTPResponse(
-            statusCode = 0,
-            responseBody = "Endpoints data is null",
-            error = "Endpoints data is null"
-        )
+        } ?: return generateError(ENDPOINT_NULL_ERROR)
 
         return withContext(Dispatchers.IO) {
             isFetching = true

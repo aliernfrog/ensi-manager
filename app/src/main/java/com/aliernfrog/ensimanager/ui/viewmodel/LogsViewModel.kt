@@ -20,9 +20,9 @@ import com.aliernfrog.ensimanager.util.extension.toastSummary
 import com.aliernfrog.toptoast.state.TopToastState
 import com.google.gson.Gson
 import io.github.aliernfrog.shared.impl.ContextUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.cancellation.CancellationException
 
 class LogsViewModel(
     private val contextUtils: ContextUtils,
@@ -69,6 +69,7 @@ class LogsViewModel(
                     }
                 }
             } catch (_: CancellationException) {
+                // Ignore
             } catch (e: Exception) {
                 Log.e(TAG, "fetchLogs: ", e)
                 topToastState.showReportableErrorToast(R.string.logs_couldntFetch, e)

@@ -24,6 +24,7 @@ import com.aliernfrog.ensimanager.util.extension.toastSummary
 import com.aliernfrog.toptoast.state.TopToastState
 import com.google.gson.Gson
 import io.github.aliernfrog.shared.ui.component.createSheetStateWithDensity
+import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +69,8 @@ class StringsViewModel(
             val response = apiState.chosenProfile?.doRequest({ it.getStrings })
             if (response == null || !response.isSuccessful) return topToastState.showErrorToast(response.summary)
             categories = gson.fromJson(response.responseBody, Array<APIStringsCategory>::class.java).toList()
+        } catch (_: CancellationException) {
+            // Ignore
         } catch (e: Exception) {
             Log.e(TAG, "fetchStrings: ", e)
             topToastState.showReportableErrorToast(R.string.strings_couldntFetch, e)

@@ -20,6 +20,7 @@ import com.aliernfrog.ensimanager.util.extension.showReportableErrorToast
 import com.aliernfrog.toptoast.state.TopToastState
 import com.google.gson.Gson
 import io.github.aliernfrog.shared.data.MediaOverlayData
+import kotlinx.coroutines.CancellationException
 
 class DashboardViewModel(
     val topToastState: TopToastState,
@@ -49,6 +50,8 @@ class DashboardViewModel(
             val response = apiState.chosenProfile?.doRequest({ it.getDashboard })
             if (response == null || !response.isSuccessful) return topToastState.showErrorToast(response.summary)
             dashboardData = gson.fromJson(response.responseBody, APIDashboard::class.java)
+        } catch (_: CancellationException) {
+            // Ignore
         } catch (e: Exception) {
             Log.e(TAG, "fetchDashboardData: ", e)
             topToastState.showReportableErrorToast(R.string.dashboard_couldntFetch, e)
