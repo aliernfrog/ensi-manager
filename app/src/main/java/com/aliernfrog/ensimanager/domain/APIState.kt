@@ -60,6 +60,8 @@ class APIState(
     var showEncryptionDialog by mutableStateOf(false)
     var showDecryptionDialog by mutableStateOf(false)
 
+    var showHiddenProfiles by mutableStateOf(false)
+
     private var _chosenProfile by mutableStateOf<APIProfile?>(null)
     var chosenProfile: APIProfile?
         get() = _chosenProfile
@@ -95,7 +97,7 @@ class APIState(
     }
 
     suspend fun refetchAllProfiles() = withContext(Dispatchers.IO) {
-        apiProfiles.value.map {
+        apiProfiles.value.filter { !it.manualFetch }.map {
             async {
                 it.fetchAPIEndpoints()
             }
