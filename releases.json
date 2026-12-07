@@ -1,15 +1,5 @@
 [
   {
-    "versionName": "v3.1.1",
-    "versionCode": 301100,
-    "prerelease": false,
-    "minSdk": 24,
-    "body": "",
-    "createdAt": 1796680152000,
-    "htmlUrl": "https://github.com/aliernfrog/ensi-manager/releases/tag/v3.1.1",
-    "downloadUrl": "https://github.com/aliernfrog/ensi-manager/releases/download/v3.1.1/ensi-manager.apk"
-  },
-  {
     "versionName": "v3.0.2",
     "versionCode": 300200,
     "prerelease": false,
