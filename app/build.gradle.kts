@@ -29,8 +29,8 @@ android {
         applicationId = "com.aliernfrog.ensimanager"
         minSdk = 24
         targetSdk = 37
-        versionCode = 301100
-        versionName = "3.1.1"
+        versionCode = 301200
+        versionName = "3.1.2"
         vectorDrawables { useSupportLibrary = true }
     }
 
