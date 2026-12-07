@@ -40,7 +40,8 @@ jobs:
         uses: requarks/changelog-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref_name }}
+          fromTag: "v3.0.2"
+          toTag: ${{ github.ref_name }}
           writeToFile: false
           excludeTypes: build,chore,ci,docs,other,style
       
