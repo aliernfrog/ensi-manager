@@ -1,5 +1,15 @@
 [
   {
+    "versionName": "v3.1.3",
+    "versionCode": 301300,
+    "prerelease": false,
+    "minSdk": 24,
+    "body": "# New Features\n- Opt-in blur effects & floating navigation bar (#47)\n- **Profiles:** Manual fetch, hide, fallback options and improve adding/editing experience (#46)\n- **Profile switcher sheet:** Adjust profile management and settings buttons placement ([commit](https://github.com/aliernfrog/ensi-manager/commit/2e6cc405822a779981b23455ce00a65c0c14a321))\n- **Media overlay:** Use custom component instead of dialog ([commit](https://github.com/aliernfrog/ensi-manager/commit/03f13300b12dbd78a47496dedf672421946bc1be))\n- Add tooltips to all action buttons ([commit](https://github.com/aliernfrog/ensi-manager/commit/10a902c0c6149d73963525959e0f83ff0d6df800))\n\n# Fixes\n- Correct search field padding, unify horizontal padding ([commit](https://github.com/aliernfrog/ensi-manager/commit/eeb02d9c5061fe9c618805927f7c026748468fbf))\n- Ignore errors that occur when switching pages or profiles ([commit](https://github.com/aliernfrog/ensi-manager/commit/6dfbfade0cfd66faf58bd8bea19ab333f88423ad))\n\n# Refactors\n- Use shared module from `aliernfrog/pf-tool` (#44)\n\nThis changelog was built by hand due to workflow issues",
+    "createdAt": 1796683695000,
+    "htmlUrl": "https://github.com/aliernfrog/ensi-manager/releases/tag/v3.1.3",
+    "downloadUrl": "https://github.com/aliernfrog/ensi-manager/releases/download/v3.1.3/ensi-manager.apk"
+  },
+  {
     "versionName": "v3.0.2",
     "versionCode": 300200,
     "prerelease": false,
