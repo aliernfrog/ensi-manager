@@ -1,32 +1,34 @@
 package com.aliernfrog.ensimanager.ui.component
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Api
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
 import com.aliernfrog.ensimanager.R
-import com.aliernfrog.ensimanager.data.api.cache
-import com.aliernfrog.ensimanager.ui.viewmodel.APIViewModel
-import com.aliernfrog.ensimanager.util.Destination
+import com.aliernfrog.ensimanager.domain.APIState
+import com.aliernfrog.ensimanager.domain.AppState
+import com.aliernfrog.ensimanager.ui.component.api.ProfileIcon
+import com.aliernfrog.ensimanager.util.extension.randomWithoutTransparency
+import io.github.aliernfrog.shared.ui.component.PlainTextTooltipContainer
 import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsButton(
     modifier: Modifier = Modifier,
@@ -34,41 +36,57 @@ fun SettingsButton(
     enabled: Boolean = true,
     onNavigateSettingsRequest: () -> Unit
 ) {
-    val apiViewModel = koinViewModel<APIViewModel>()
+    val appState = koinInject<AppState>()
+    val apiState = koinInject<APIState>()
+
     val scope = rememberCoroutineScope()
-    val hasNotification = Destination.SETTINGS.hasNotification.value
+    val chosenProfile = apiState.chosenProfile
+    val chosenProfileColor = remember(chosenProfile) {
+        if (chosenProfile == null) Color.randomWithoutTransparency()
+        else Color(chosenProfile.color)
+    }
 
     @Composable
     fun BadgedIconButton(content: @Composable () -> Unit) {
-        IconButton(
-            modifier = modifier,
-            enabled = enabled,
-            shapes = IconButtonDefaults.shapes(),
-            onClick = {
-                if (profileSwitcher) scope.launch { apiViewModel.profileSwitcherSheetState.show() }
-                else {
-                    onNavigateSettingsRequest()
-                    Destination.SETTINGS.hasNotification.value = false
-                }
-            }
+        PlainTextTooltipContainer(
+            tooltipText = stringResource(
+                if (profileSwitcher) R.string.profileSwitcher
+                else R.string.settings
+            ) + if (appState.showUpdateNotification) ", ${stringResource(R.string.profileSwitcher_update)}"
+            else "",
+            positioning = TooltipAnchorPosition.Below,
+            modifier = modifier
         ) {
-            if (hasNotification) BadgedBox(
-                badge = { Badge() }
+            IconButton(
+                shapes = IconButtonDefaults.shapes(),
+                enabled = enabled,
+                onClick = {
+                    if (profileSwitcher) scope.launch {
+                        apiState.profileSwitcherSheetState.show()
+                    } else {
+                        onNavigateSettingsRequest()
+                        appState.showUpdateNotification = false
+                    }
+                }
             ) {
-                content()
+                if (appState.showUpdateNotification) BadgedBox(
+                    badge = { Badge() }
+                ) {
+                    content()
+                }
+                else content()
             }
-            else content()
         }
     }
 
     if (profileSwitcher) BadgedIconButton {
-        Image(
-            painter = apiViewModel.chosenProfile?.cache?.endpoints?.metadata?.iconURL.let { iconURL ->
-                if (iconURL != null) rememberAsyncImagePainter(iconURL)
-                else rememberVectorPainter(Icons.Default.Api)
-            },
-            contentDescription = stringResource(R.string.api_profiles_switcher),
-            modifier = Modifier.size(32.dp)
+        ProfileIcon(
+            profileName = chosenProfile?.name ?: "-",
+            model = chosenProfile?.endpoints?.metadata?.iconURL,
+            containerColor = chosenProfileColor,
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
         )
     } else BadgedIconButton {
         Icon(
