@@ -14,11 +14,11 @@ jobs:
       packages: read
 
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: zulu
-          java-version: 21
+          java-version: 25
           cache: gradle
       
       - name: Build with Gradle
@@ -45,13 +45,21 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
-          allowUpdates: true
           draft: false
           makeLatest: true
+          immutableCreate: true
           name: ${{ github.ref_name }}
           body: ${{ steps.changelog.outputs.changes }}
           token: ${{ github.token }}
           artifacts: |
+            ensi-manager.apk
+            mapping.txt
+
+      - name: Attest outputs
+        uses: actions/attest@v4
+        with:
+          subject-name: "Ensi Manager ${{ github.ref_name }}"
+          subject-path: |
             ensi-manager.apk
             mapping.txt
 
