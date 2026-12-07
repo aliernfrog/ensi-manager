@@ -140,7 +140,7 @@
     <string name="settings_appearance_effects_blur_description">Transparency and blur effects across the app.\nMay reduce performance and battery life when enabled</string>
     <string name="settings_appearance_effects_bottomGradient">Bottom gradient</string>
     <string name="settings_appearance_effects_bottomGradient_description">Gradient under the floating navigation bar</string>
-    <string name="settings_api">API profiles</string>
+    <string name="settings_api">Profiles</string>
     <string name="settings_api_description">Configure behavior for profiles</string>
     <string name="settings_api_rememberLast">Remember last selected profile</string>
     <string name="settings_api_defaultProfile">Default profile</string>

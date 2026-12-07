@@ -61,6 +61,7 @@ class MainViewModel(
                 }
                 is UpdateCheckResult.UpdatesAvailable -> {
                     withContext(Dispatchers.Main) {
+                        appState.showUpdateNotification = true
                         if (manuallyTriggered && appState.navController.backStack.last() !is Destination.Updates)
                             appState.navController.add(Destination.Updates)
                         else showUpdateToast()

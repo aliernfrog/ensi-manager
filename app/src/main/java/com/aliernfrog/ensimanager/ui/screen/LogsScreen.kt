@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,11 +96,22 @@ fun LogsScreen(
         topAppBarState = vm.topAppBarState
     ) { paddingValues ->
         Box {
+            val pullToRefreshState = rememberPullToRefreshState()
             PullToRefreshBox(
+                state = pullToRefreshState,
                 isRefreshing = vm.isFetching,
                 onRefresh = { scope.launch {
                     vm.fetchLogs()
-                } }
+                } },
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = pullToRefreshState,
+                        isRefreshing = vm.isFetching,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = paddingValues.calculateTopPadding())
+                    )
+                }
             ) {
                 LogsList(
                     vm = vm,

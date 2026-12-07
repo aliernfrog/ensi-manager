@@ -14,6 +14,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -75,11 +77,22 @@ fun StringsScreen(
                 .fillMaxWidth()
                 .hazeSource(hazeState)
         ) {
+            val pullToRefreshState = rememberPullToRefreshState()
             PullToRefreshBox(
+                state = pullToRefreshState,
                 isRefreshing = vm.isFetching,
                 onRefresh = { scope.launch {
                     vm.fetchStrings()
-                } }
+                } },
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = pullToRefreshState,
+                        isRefreshing = vm.isFetching,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = paddingValues.calculateTopPadding())
+                    )
+                }
             ) {
                 StringsList(
                     vm = vm,
