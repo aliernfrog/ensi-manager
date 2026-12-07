@@ -160,7 +160,8 @@ class APIProfileRepository(
                 endpointsURL = prefs.legacyAPIURL.value,
                 authorization = prefs.legacyAPIAuth.value,
                 trustedSha256 = null,
-                manualFetch = false
+                manualFetch = false,
+                hide = false
             ))
             prefs.legacyAPIURL.resetValue()
             saveProfiles()

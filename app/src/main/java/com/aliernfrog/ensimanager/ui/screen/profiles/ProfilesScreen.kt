@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,8 +24,11 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EnhancedEncryption
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoveUp
+import androidx.compose.material.icons.filled.NoAccounts
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -73,10 +75,12 @@ import io.github.aliernfrog.shared.ui.component.AppScaffoldNoContentPadding
 import io.github.aliernfrog.shared.ui.component.AppSmallTopBar
 import io.github.aliernfrog.shared.ui.component.ButtonIcon
 import io.github.aliernfrog.shared.ui.component.CardWithActions
+import io.github.aliernfrog.shared.ui.component.ErrorWithIcon
 import io.github.aliernfrog.shared.ui.component.FloatingActionButton
 import io.github.aliernfrog.shared.ui.component.IconButtonWithTooltip
 import io.github.aliernfrog.shared.ui.component.TextWithIcon
 import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveRowHeader
+import io.github.aliernfrog.shared.ui.component.expressive.ExpressiveSection
 import io.github.aliernfrog.shared.ui.component.util.AnimatedVisibilityShadowWorkaround
 import io.github.aliernfrog.shared.ui.component.util.BottomSpacer
 import io.github.aliernfrog.shared.ui.dialog.DeleteConfirmationDialog
@@ -98,6 +102,10 @@ fun ProfilesScreen(
 
     val apiProfiles = vm.apiProfiles.collectAsStateWithLifecycle().value
     val isAnyProfileFetching = apiProfiles.any { it.isFetching }
+
+    val (hiddenProfiles, shownProfiles) = remember(apiProfiles) {
+        apiProfiles.partition { it.hide }
+    }
 
     LaunchedEffect(apiProfiles.size) {
         if (apiProfiles.any { it.endpoints == null })
@@ -162,26 +170,27 @@ fun ProfilesScreen(
                     },
                     modifier = Modifier.fillMaxWidth().padding(8.dp)
                 )
-            } else if (apiProfiles.isEmpty()) item {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.profiles_empty),
-                        textAlign = TextAlign.Center
-                    )
-                    Button(
-                        onClick = { vm.navigateToProfileScreen(null) },
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        ButtonIcon(rememberVectorPainter(Icons.Default.Add))
-                        Text(stringResource(R.string.profile_save))
-                    }
-                }
+            } else if (shownProfiles.isEmpty()) item {
+                val allHidden = apiProfiles.isNotEmpty()
+                ErrorWithIcon(
+                    icon = rememberVectorPainter(
+                        if (allHidden) Icons.Default.NoAccounts else Icons.Default.VisibilityOff
+                    ),
+                    description = stringResource(
+                        if (allHidden) R.string.profiles_empty_allHidden
+                        else R.string.profiles_empty
+                    ),
+                    button = if (allHidden) null else { {
+                        Button(
+                            onClick = { vm.navigateToProfileScreen(null) },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            ButtonIcon(rememberVectorPainter(Icons.Default.Add))
+                            Text(stringResource(R.string.profile_save))
+                        }
+                    } },
+                    modifier = Modifier.fillMaxWidth()
+                )
             } else if (!vm.apiState.dataEncryptionEnabled && !vm.prefs.encryptionSuggestionDismissed.value) item {
                 EncryptionCard(
                     onDismissRequest = {
@@ -194,7 +203,39 @@ fun ProfilesScreen(
                 )
             }
 
-            items(apiProfiles) { profile ->
+            items(shownProfiles) { profile ->
+                ProfileCard(vm, profile)
+            }
+
+            if (hiddenProfiles.isNotEmpty()) item {
+                if (vm.apiState.showHiddenProfiles) {
+                    ExpressiveSection(
+                        title = stringResource(R.string.profiles_hidden)
+                                + " · "
+                                + stringResource(R.string.profiles_hidden_hide),
+                        leadingIcon = rememberVectorPainter(Icons.Default.VisibilityOff),
+                        modifier = Modifier.clickable {
+                            vm.apiState.showHiddenProfiles = false
+                        }
+                    ) { /* No content*/ }
+                }
+                else TextButton(
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    onClick = {
+                        vm.apiState.showHiddenProfiles = true
+                    }
+                ) {
+                    Text(stringResource(R.string.profiles_hidden_show))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            }
+
+            if (vm.apiState.showHiddenProfiles) items(hiddenProfiles) { profile ->
                 ProfileCard(vm, profile)
             }
 

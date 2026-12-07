@@ -34,6 +34,7 @@ class ProfileViewModel(
     var endpointsURL by mutableStateOf(editingProfile?.endpointsURL ?: "")
     var sha256 by mutableStateOf(editingProfile?.trustedSha256 ?: "")
     var manualFetch by mutableStateOf(editingProfile?.manualFetch ?: false)
+    var hide by mutableStateOf(editingProfile?.hide ?: false)
 
     val authorizationFieldState = TextFieldState(
         initialText = editingProfile?.authorization ?: ""
@@ -52,7 +53,8 @@ class ProfileViewModel(
                 endpointsURL = endpointsURL,
                 authorization = authorizationFieldState.text.toString(),
                 trustedSha256 = sha256.ifBlank { null },
-                manualFetch = manualFetch
+                manualFetch = manualFetch,
+                hide = hide
             )
             newProfile.fetchAPIEndpoints()
             certDialogProfile = newProfile

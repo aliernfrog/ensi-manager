@@ -60,6 +60,8 @@ class APIState(
     var showEncryptionDialog by mutableStateOf(false)
     var showDecryptionDialog by mutableStateOf(false)
 
+    var showHiddenProfiles by mutableStateOf(false)
+
     private var _chosenProfile by mutableStateOf<APIProfile?>(null)
     var chosenProfile: APIProfile?
         get() = _chosenProfile

@@ -31,7 +31,8 @@ val appModule = module {
                     endpointsURL = obj.get("endpointsURL").asString,
                     authorization = obj.get("authorization").asString,
                     trustedSha256 = obj.get("trustedSha256")?.asString,
-                    manualFetch = obj.get("manualFetch")?.asBoolean ?: false
+                    manualFetch = obj.get("manualFetch")?.asBoolean ?: false,
+                    hide = obj.get("hide")?.asBoolean ?: false
                 )
             })
             .create()
@@ -39,7 +40,7 @@ val appModule = module {
 
     single {
         get<PreferenceManager>().let { prefs ->
-            @Suppress("KotlinConstantConditions") VersionManager(
+            VersionManager(
                 tag = TAG,
                 appName = "Ensi Manager",
                 releasesURLPref = prefs.releasesURL,

@@ -36,6 +36,10 @@
     <string name="profiles_restoreError">Failed to load saved profiles</string>
     <string name="profiles_migratedFromV2">Migrated from Manager v2</string>
     <string name="profiles_empty">No profiles found</string>
+    <string name="profiles_empty_allHidden">All profiles are hidden</string>
+    <string name="profiles_hidden">Hidden profiles</string>
+    <string name="profiles_hidden_show">Show hidden profiles</string>
+    <string name="profiles_hidden_hide">Tap here to hide</string>
     <string name="profiles_deprecations">Following endpoints are deprecated and need to be renamed:</string>
     <string name="profiles_migrated">This API has migrated to {URL}</string>
     <string name="profiles_migrated_migrate">Migrate</string>
@@ -63,8 +67,10 @@
     <string name="profile_configuration_sha256_info">If this does not match with the one provided by server, requests will be aborted\nLeave empty to automatically pull from the server</string>
     <string name="profile_configuration_sha256_notHttps">Only available for HTTPS profiles</string>
     <string name="profile_behavior">Behavior</string>
-    <string name="profile_behavior_fetchManually">Fetch profile manually</string>
-    <string name="profile_behavior_fetchManually_description">When enabled, this profile will be fetched only when the fetch button on its card is tapped</string>
+    <string name="profile_behavior_fetchManually">Fetch manually</string>
+    <string name="profile_behavior_fetchManually_description">Only fetch when the fetch button on the card is tapped</string>
+    <string name="profile_behavior_hide">Hide profile</string>
+    <string name="profile_behavior_hide_description">Hide this profile behind a button</string>
     <string name="profile_saved">Saved profile</string>
 
     <string name="api_crypto_encrypt">Encrypt Ensi Manager</string>

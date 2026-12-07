@@ -1,7 +1,6 @@
 package com.aliernfrog.ensimanager.ui.viewmodel
 
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aliernfrog.ensimanager.impl.api.APIProfile
@@ -14,7 +13,6 @@ import com.aliernfrog.toptoast.state.TopToastState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 class ProfilesViewModel(
     val appState: AppState,
     val apiState: APIState,

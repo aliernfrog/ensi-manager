@@ -33,7 +33,8 @@ class APIProfile(
     val endpointsURL: String,
     val authorization: String,
     val trustedSha256: String?,
-    val manualFetch: Boolean
+    val manualFetch: Boolean,
+    val hide: Boolean
 ): KoinComponent {
     val id = endpointsURL
 
@@ -139,13 +140,15 @@ class APIProfile(
         endpointsURL: String = this.endpointsURL,
         authorization: String = this.authorization,
         trustedSha256: String? = this.trustedSha256,
-        manualFetch: Boolean = this.manualFetch
+        manualFetch: Boolean = this.manualFetch,
+        hide: Boolean = this.hide
     ): APIProfile = APIProfile(
         name = name,
         color = color,
         endpointsURL = endpointsURL,
         authorization = authorization,
         trustedSha256 = trustedSha256,
-        manualFetch = manualFetch
+        manualFetch = manualFetch,
+        hide = hide
     )
 }

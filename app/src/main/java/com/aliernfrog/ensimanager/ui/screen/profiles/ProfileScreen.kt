@@ -407,6 +407,18 @@ fun ProfileScreen(
                             checked = vm.manualFetch,
                             onCheckedChange = { vm.manualFetch = it }
                         )
+                    },{
+                        ExpressiveSwitchRow(
+                            title = stringResource(R.string.profile_behavior_hide),
+                            description = stringResource(R.string.profile_behavior_hide_description),
+                            icon = {
+                                ExpressiveRowIcon(
+                                    rememberVectorPainter(Icons.Rounded.VisibilityOff)
+                                )
+                            },
+                            checked = vm.hide,
+                            onCheckedChange = { vm.hide = it }
+                        )
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
