@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -151,14 +150,14 @@ private fun LogsList(
 
         item {
             SearchField(
-                query = vm.filter,
-                onQueryChange = { vm.filter = it },
+                value = vm.filter,
+                onValueChange = { vm.filter = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = (-12).dp)
                     .padding(
-                        start = 8.dp,
-                        end = 8.dp
+                        start = 12.dp,
+                        end = 12.dp,
+                        top = 8.dp
                     )
             )
         }
@@ -171,7 +170,7 @@ private fun LogsList(
                         scrollState = filtersScrollState
                     )
                     .horizontalScroll(filtersScrollState)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -246,11 +245,9 @@ private fun LogItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                //.height(IntrinsicSize.Max)
         ) {
             Column(
                 modifier = Modifier
-                    //.fillMaxHeight()
                     .height(height)
                     .width(28.dp)
                     .background(color),
@@ -263,12 +260,16 @@ private fun LogItem(
                     color = symbolColor
                 )
             }
+
             Column(
                 modifier = Modifier
                     .onSizeChanged { density.run {
                         height = it.height.toDp()
                     } }
-                    .padding(horizontal = 4.dp)
+                    .padding(
+                        start = 4.dp,
+                        end = 12.dp
+                    )
             ) {
                 Text(
                     text = log.getTimeStr(context),

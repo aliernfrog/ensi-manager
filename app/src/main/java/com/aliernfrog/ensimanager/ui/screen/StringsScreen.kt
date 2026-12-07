@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -164,7 +163,7 @@ private fun StringsList(
                     .fillMaxWidth()
                     .padding(
                         vertical = 4.dp,
-                        horizontal = 8.dp
+                        horizontal = 12.dp
                     ),
                 onClick = { scope.launch {
                     vm.showStringSheet(it)
@@ -198,26 +197,31 @@ private fun ListControls(
     onFilterChange: (String) -> Unit
 ) {
     SearchField(
-        query = filter,
-        onQueryChange = onFilterChange,
+        value = filter,
+        onValueChange = onFilterChange,
         modifier = Modifier
             .fillMaxWidth()
-            .offset(y = (-12).dp)
             .padding(
-                start = 8.dp,
-                end = 8.dp
+                start = 12.dp,
+                end = 12.dp,
+                top = 8.dp
             )
     )
 
     SingleChoiceConnectedButtonGroup(
         choices = categories.map { it.title },
         selectedIndex = currentCategoryIndex,
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
-        onSelect = onCategoryIndexChange
+        onSelect = onCategoryIndexChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                vertical = 8.dp,
+                horizontal = 12.dp
+            )
     )
 
     Text(
         text = stringResource(R.string.strings_shownStrings).replace("{COUNT}", stringsShown.toString()),
-        modifier = Modifier.padding(horizontal = 8.dp)
+        modifier = Modifier.padding(horizontal = 12.dp)
     )
 }
