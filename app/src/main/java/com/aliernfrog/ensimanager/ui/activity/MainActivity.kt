@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,7 @@ import com.aliernfrog.toptoast.util.TopToastDefaults
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.aliernfrog.shared.ui.component.MediaOverlay
 import io.github.aliernfrog.shared.ui.component.util.AppContainer
 import io.github.aliernfrog.shared.ui.component.util.InsetsObserver
 import io.github.aliernfrog.shared.ui.screen.UpdatesScreen
@@ -263,6 +265,14 @@ class MainActivity : AppCompatActivity() {
                     debugInfo = vm.versionManager.getDebugInfo(),
                     supportLinks = supportLinks
                 )
+
+                Crossfade(vm.appState.mediaOverlayData) { data ->
+                    if (data != null) MediaOverlay(
+                        data = data,
+                        showMediaOverlayGuidePref = vm.prefs.showMediaOverlayGuide,
+                        onDismissRequest = { vm.appState.mediaOverlayData = null }
+                    )
+                }
             }
 
             TopToastHost(

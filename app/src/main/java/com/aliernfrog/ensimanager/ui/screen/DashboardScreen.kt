@@ -39,7 +39,6 @@ import com.aliernfrog.ensimanager.R
 import com.aliernfrog.ensimanager.ui.component.SettingsButton
 import com.aliernfrog.ensimanager.ui.component.TextWithPlaceholder
 import com.aliernfrog.ensimanager.ui.dialog.DestructiveActionDialog
-import com.aliernfrog.ensimanager.ui.dialog.ImageDialog
 import com.aliernfrog.ensimanager.ui.viewmodel.DashboardViewModel
 import com.aliernfrog.ensimanager.util.extension.toastSummary
 import dev.chrisbanes.haze.hazeSource
@@ -142,7 +141,7 @@ private fun ScreenContent(
                         .background(MaterialTheme.colorScheme.onSurface)
                         .size(100.dp)
                         .clickable {
-                            vm.avatarDialogShown = true
+                            vm.showAvatarOverlay()
                         }
                 )
                 Column(
@@ -231,13 +230,6 @@ private fun ScreenContent(
             modifier = Modifier.padding(12.dp)
         )
     }
-
-    if (vm.avatarDialogShown) ImageDialog(
-        onDismissRequest = {
-            vm.avatarDialogShown = false
-        },
-        imageModel = vm.dashboardData?.avatar
-    )
 
     vm.pendingDestructiveAction?.let { action ->
         DestructiveActionDialog(

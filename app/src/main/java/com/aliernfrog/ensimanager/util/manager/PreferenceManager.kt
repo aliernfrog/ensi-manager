@@ -28,6 +28,9 @@ class PreferenceManager(context: Context) : BasePreferenceManager(
     // Security options
     val biometricUnlockEnabled = booleanPreference("biometricUnlockEnabled", false)
 
+    // Technical prefs
+    val showMediaOverlayGuide = booleanPreference("showMediaOverlayGuide", true, experimental = true, includeInDebugInfo = false)
+
     // Experimental (developer) options
     val experimentalOptionsEnabled = booleanPreference("experimentalOptionsEnabled", false)
     val autoCheckUpdates = booleanPreference("autoUpdates", true)
